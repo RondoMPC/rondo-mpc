@@ -1,0 +1,11 @@
+client.exe
+*.exe
+pkg/mod/cache/lock
+scripts/build.bat
+*.log
+*.key
+
+.DS_Store
+bin/
+dist/
+var/

@@ -1,0 +1,74 @@
+\begin{figure}[t]
+\small 
+        \vspace{-3pt}
+\centerline{\fbox{\parbox{3.3in}{\vspace{0ex}
+        \parbox[b]{3.3in}{
+            \textbf{The dispersal phase}
+            \begin{slashitemize} 
+               \item As $p_s$, upon $v$ is \gc{d}
+               \begin{slashitemize}
+                    \item \highlight{$\boldsymbol{d}\gets \encode{v,n,f+1}$. Let $h$ be the merkle tree root computed over $\boldsymbol{d}$}
+                    \item Send \msgp{Send}{v,h,\sigma} to all replicas, where $\sigma$ is a digital signature on \highlight{$h$}
+               \end{slashitemize}
+               \item As any $p_i$, upon receiving a valid \msgp{Send}{v,h,\sigma} from $p_s$
+               \begin{slashitemize}
+               \item $V \gets (v,\sigma)$, $E.add(h,\sigma)$
+               \end{slashitemize}
+          \end{slashitemize}
+          \textbf{The recovery phase} \hfill \comments{//any replica}\\
+          \vspace{-12pt}
+          \begin{slashitemize} 
+          \item Upon \go{}
+          \begin{slashitemize} 
+          \item \highlight{If $V\neq \bot$}
+          \begin{slashitemize}
+              \item \highlight{Parse $V$ as $(v,\sigma)$, $\boldsymbol{d}\gets \encode{v,n,f+1}$. Compute a merkle tree over $\boldsymbol{d}$ with $h$ as the root}
+              \item  \highlight{For $j\in [n]$, send \msgp{Forward}{h,b_j,d_j,\sigma} to $p_j$, where $b_j$ is the merkle tree branch for $d_j$}
+              \item \highlight{Trigger the \collect{h,b_i,d_i,\sigma} procedure}
+          \end{slashitemize}
+          \item Else, send \msgp{Forward}{\bot} to all replicas 
+          %\item If $V\neq \bot$, 
+          \end{slashitemize}
+          \item Upon receiving a valid \highlight{\msgp{Forward}{h,b_i,d_i,\sigma}} message, trigger the \highlight{\collect{h,b_i,d_i,\sigma}} procedure
+          %\item \hll{Upon receiving $n-f$ valid \msgp{Forward}{h,*,*,\sigma} messages, \rabap{} $1$}\hfill \comments{//Fast path}
+        \item Upon $v$ is \rad{d} in \rains{s} where $v\neq \bot$
+         \begin{slashitemize}
+             \item $O \gets v$. 
+             \item \hll{If \rabains{s} has not been started, \rabap{} $1$. Else, \rabarp{} $1$}
+         \end{slashitemize}
+          \item Upon receiving $n-f$ \msgp{Forward}{\bot} messages
+          \begin{slashitemize}
+             \item Enter the \exit{} procedure
+          \end{slashitemize}
+         \item Upon receiving \msgp{Exit}{proof} %, where $proof$ consists of two equivocating messages from $p_s$ 
+         \begin{slashitemize}
+             \item Enter the \exit{} procedure
+         \end{slashitemize}
+         \item Wait until $b$ is \hll{\rabad{d} in \rabains{s}}
+         \begin{slashitemize}
+             \item If $b=1$, wait until $O\neq \bot$, \gd{} $v$
+             \item Else, \gd{} $\bot$
+         \end{slashitemize}
+          \end{slashitemize}
+          $\rhd$ The \exit{} procedure
+          \begin{slashitemize}
+              \item \hll{If \rabains{s} has not been started, \rabap{} $0$}
+              \item If $|E| = 2$ and a \msgp{Exit}{*} message has not been sent, send \msgp{Exit}{proof} to all replicas where $proof$ consists of two conflicting signatures
+          \end{slashitemize}
+         $\rhd$ The \highlight{\collect{h,b_i,d_i,\sigma} procedure}
+          %\begin{slashitemize}
+              %\item If $\sigma$ is a valid signature for $h$ and $d_i$ is a valid fragment for merkle tree root $h$ and merkle tree branch $b_i$
+                \begin{slashitemize}
+                \item \highlight{If \rains{s} has not been started, \ras{} $h||b_i||d_i$}
+                    \item If $(h,*) \not \in E$ and $|E|\leq 2$, $E.add(h,\sigma)$
+                    \item If $|E|= 2$, enter the \exit procedure
+              %\item return $true$
+          \end{slashitemize}
+              %\item Else, return $false$
+          %\end{slashitemize}
+	}}}}
+	%%%%%%%%%%%%%%%%%%
+	%\vspace{-6pt}
+	\caption{Our optimized \primitive protocol. The initialization of parameters are the same as that in \figref{fig:apid} The changes on top of the vanilla \primitive protocol are highlighted in \highlight{blue}. The fast path is highlighted in \hll{brown}.}
+	\label{fig:apidoptimized}
+\end{figure}

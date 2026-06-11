@@ -1,0 +1,71 @@
+\begin{figure}[ht]
+\small 
+        \vspace{-3pt}
+\centerline{\fbox{\parbox{3.3in}{\vspace{0ex}
+        \parbox[b]{3.3in}{
+            \centerline{\proto}
+            \vspace{6pt}
+            \begin{slashitemize}
+                \item \textbf{Initialization}: 
+                \begin{slashitemize}
+                    \item $e \gets 0$ \hfill \comments{//the transmission process}
+                    \item $le \gets 0$ \hfill \comments{//the consensus process}
+                   % \item $C \gets \bot$ \hfill \comments{//cut of completed dispersal phases}
+                    \item $R \gets \bot$ \hfill \comments{//shared between the two processes}
+                    \item $W \gets [\bot]^n$\hfill \comments{//matrix of progress}
+                \end{slashitemize}
+                \item \textbf{Input}: pending queue of transactions \hfill \comments{//mempool}
+                \item  \textbf{Output}: ordered messages $\{v_0,v_1,\cdots\}$
+                %\item Let $Q$ be the following predicate for \primitive: 
+                %\begin{slashitemize}
+                %    \item Given value $v_{j,e}$ \gc{d} by some replica $p_j$ \gcins{j,e}, $Q(v_{j,e}) \equiv $~the dispersal phase of \gcins{j,e-1} is completed %\hfill \comments{//FIFO channel} 
+                %\end{slashitemize}
+            \end{slashitemize}
+            \vspace{-6pt}
+            \centerline{\rule{3.2in}{0.3pt}}
+            \textbf{The transmission process for epoch $e$}
+            \begin{slashitemize} 
+               \item Select a batch of transactions $v_{i,e}$
+               \begin{slashitemize} 
+               \item  Let $h_{i,e} \gets \hash{v_{i,e},\hash{v_{i,e-1}}}$, where $v_{i,e-1}$ is the value it \gc{s} in \gcins{i,e-1}
+               \item \gc{} $(h_{i,e}||v_{i,e})$ in \gcins{i,e}, \highlight{let $V_{i,e}$ be the locally stored dispersed value in \gcins{i,e} }
+               \item Upon completing the dispersal phase of \gcins{j} and any \gcins{j,e'} for $e'<e$
+               \begin{slashitemize} 
+                    \item Send a \msgp{Rep}{j} message to $p_j$
+               \end{slashitemize}
+               \item  Upon receiving \msgp{Rep}{i}  from $n-f$ replicas
+               \begin{slashitemize} 
+                  \item $R[e]\gets 1$
+               \end{slashitemize}
+               \item $e\gets e+1$
+               \end{slashitemize}
+          \end{slashitemize}
+          \textbf{The consensus process}
+            \begin{slashitemize} 
+            \item Wait until $R[le]= 1$
+            \begin{slashitemize} 
+               \item $k\gets \getcoin{}$ \hfill \comments{//high-threshold common coin}
+               \item Query \go{} for \gcins{k,le}; \highlight{In \gcins{k,le}, modify the $V$ value as follows}:
+               \begin{slashitemize} 
+             %  \item  \highlight{Parse $V_le$ as $h_{k,le}||v_{k,le}$}
+               \item \highlight{Set up $V'$ as follows: for $j\in [W[k],le]$,}
+               \begin{slashitemize}
+                   \item \highlight{If $V_{k,j}$ from \gcins{k,j} can be parsed as a non-$\bot$ value $h_{k,j}||v_{k,j}$, $V'\gets V'||h_{k,j}||v_{k,j}$;}
+                   \item \highlight{Otherwise, abort}
+               \end{slashitemize} 
+               \item \highlight{If the loop above is not aborted, $V\gets V'$. Otherwise, $V\gets \bot$ }
+               \end{slashitemize}
+               \item If $\boldsymbol{v}$ is \gd{d} 
+               \begin{slashitemize}
+                   \item \highlight{For each $(h||v_j)\in \boldsymbol{v}$, deliver $v_j$}
+                   \item $W[k]\gets le+1$
+               \end{slashitemize}
+               \item $le \gets le+1$
+               \end{slashitemize}
+          \end{slashitemize}
+	}}}}
+	%%%%%%%%%%%%%%%%%%
+	%\vspace{-6pt}
+	\caption{Asynchronous BFT from \primitive. The major changes that make the protocol deliver $O(n)$ expected blocks in each epoch are highlighted in \highlight{blue}.}
+	\label{fig:async}
+\end{figure}
